@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tona — AI Skin &amp; Color Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --bg-light:#F6F4F1;
+    --ink:#141210;
+    --ink-soft:#2A2724;
+    --gold:#AD8A5C;
+    --gold-soft:#E7DAC6;
+    --accent-1:#E8C9C0;
+    --accent-2:#C9A98C;
+    --accent-3:#141210;
+    --text-main:#141210;
+    --text-secondary:#726B63;
+    --divider:#E7E3DC;
+    --cold-accent:#D9E1E3;
+    --radius-s:2px;
+    --radius-m:2px;
+    --radius-l:0px;
+    --shadow:0 12px 34px rgba(20,18,16,0.07);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text-main);
+    font-family:'Inter',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:500;
+    margin:0;
+    letter-spacing:0.01em;
+  }
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px;}
+  section{padding:96px 0;}
+  .section-alt{background:var(--bg-light);}
+  .eyebrow{
+    font-size:11.5px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:16px;
+    display:block;
+  }
+  .lead{color:var(--text-secondary);font-size:16.5px;max-width:560px;}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);
+    color:#fff;
+    border:1px solid var(--ink);
+    padding:15px 30px;
+    border-radius:var(--radius-m);
+    font-size:12.5px;font-weight:700;
+    text-transform:uppercase;letter-spacing:0.14em;
+    cursor:pointer;
+    transition:transform .2s ease, box-shadow .2s ease, background .2s ease, color .2s ease;
+    font-family:'Inter',sans-serif;
+  }
+  .btn:hover{background:var(--gold);border-color:var(--gold);box-shadow:0 10px 24px rgba(173,138,92,0.35);}
+  .btn.ghost{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--ink);
+  }
+  .btn.ghost:hover{background:var(--ink);color:#fff;box-shadow:none;}
+  .btn.small{padding:11px 20px;font-size:11px;}
+  .btn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* HEADER */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:var(--ink);
+    border-bottom:1px solid rgba(255,255,255,0.08);
+  }
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:20px 24px;max-width:1240px;margin:0 auto;
+  }
+  .logo{font-family:'Cormorant Garamond',serif;font-size:27px;font-weight:600;letter-spacing:0.14em;color:#fff;text-transform:uppercase;}
+  .nav-links{display:flex;gap:34px;align-items:center;}
+  .nav-links a{font-size:11.5px;font-weight:600;color:#EDE8E1;position:relative;text-transform:uppercase;letter-spacing:0.14em;}
+  .nav-links a::after{
+    content:'';position:absolute;left:0;bottom:-8px;width:0;height:1px;background:var(--gold);
+    transition:width .25s ease;
+  }
+  .nav-links a:hover::after{width:100%;}
+  .nav-right{display:flex;align-items:center;gap:20px;}
+  .lang-switch{
+    display:flex;border:1px solid rgba(255,255,255,0.25);overflow:hidden;font-size:11px;font-weight:700;
+  }
+  .lang-switch button{
+    border:none;background:transparent;padding:7px 13px;cursor:pointer;color:#C9C2B8;font-family:'Inter',sans-serif;letter-spacing:0.08em;
+  }
+  .lang-switch button.active{background:var(--gold);color:var(--ink);}
+  .cart-btn{
+    position:relative;background:none;border:none;cursor:pointer;font-size:18px;color:#fff;
+  }
+  .cart-count{
+    position:absolute;top:-6px;right:-10px;background:var(--gold);color:var(--ink);
+    font-size:10px;font-weight:700;border-radius:50%;width:16px;height:16px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .burger{display:none;background:none;border:none;font-size:22px;cursor:pointer;color:#fff;}
+  @media (max-width:860px){
+    .nav-links{display:none;}
+    .burger{display:block;}
+  }
+
+  /* HERO */
+  .hero{
+    position:relative;
+    background:radial-gradient(120% 140% at 15% 0%, #262220 0%, #141210 55%, #0B0A09 100%);
+    color:#fff;
+    padding:130px 0 110px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(120deg, rgba(173,138,92,0.16), transparent 55%);
+  }
+  .hero-inner{display:grid;grid-template-columns:1.05fr 0.95fr;gap:60px;align-items:center;position:relative;z-index:1;}
+  .hero h1{font-size:58px;line-height:1.08;margin-bottom:24px;color:#fff;text-transform:uppercase;letter-spacing:0.01em;}
+  .hero .lead{color:#C9C2B8;}
+  .hero-cta{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap;}
+  .hero .btn.ghost{color:#fff;border-color:rgba(255,255,255,0.5);}
+  .hero .btn.ghost:hover{background:#fff;color:var(--ink);}
+  .hero-visual{
+    background:linear-gradient(155deg,#3A332C 0%, #1A1816 60%, #0B0A09 100%);
+    aspect-ratio:4/5;
+    position:relative;
+    border:1px solid rgba(255,255,255,0.12);
+    overflow:hidden;
+    display:flex;align-items:flex-end;padding:26px;
+  }
+  .hero-visual::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(200deg, rgba(173,138,92,0.28), transparent 60%);
+  }
+  .hero-visual .tag{
+    position:relative;z-index:1;
+    background:rgba(255,255,255,0.95);
+    padding:11px 18px;
+    font-size:12px;font-weight:700;letter-spacing:0.06em;color:var(--ink);
+  }
+  .hero-stats{display:flex;gap:40px;margin-top:48px;flex-wrap:wrap;}
+  .hero-stats div b{font-family:'Cormorant Garamond',serif;font-size:30px;display:block;color:#fff;}
+  .hero-stats div span{font-size:11.5px;color:#A79E92;text-transform:uppercase;letter-spacing:0.08em;}
+  @media (max-width:900px){
+    .hero-inner{grid-template-columns:1fr;}
+    .hero{padding-top:80px;}
+    .hero h1{font-size:38px;}
+  }
+
+  /* AI MATCH TOOL */
+  .match-shell{
+    background:#fff;
+    border:1px solid var(--divider);
+    box-shadow:var(--shadow);
+    padding:48px;
+    margin-top:48px;
+  }
+  .progress-bar{
+    height:2px;background:var(--divider);overflow:hidden;margin-bottom:40px;
+  }
+  .progress-fill{
+    height:100%;background:var(--gold);
+    width:25%;transition:width .4s ease;
+  }
+  .step-indicator{display:flex;gap:8px;font-size:11px;color:var(--text-secondary);margin-bottom:8px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;}
+  .quiz-step{display:none;}
+  .quiz-step.active{display:block;animation:fadeUp .4s ease;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+  .upload-zone{
+    border:1.5px dashed var(--divider);
+    padding:48px 24px;text-align:center;cursor:pointer;
+    transition:border-color .2s, background .2s;
+    background:var(--bg-light);
+  }
+  .upload-zone:hover{border-color:var(--gold);background:#fff;}
+  .upload-zone img{max-height:220px;margin:0 auto 16px;}
+  .upload-hint{font-size:12.5px;color:var(--text-secondary);margin-top:10px;}
+  .quiz-question{margin-bottom:30px;}
+  .quiz-question p.q{font-weight:700;margin-bottom:14px;font-size:14px;text-transform:uppercase;letter-spacing:.04em;}
+  .option-grid{display:flex;flex-wrap:wrap;gap:10px;}
+  .option-chip{
+    border:1px solid var(--divider);padding:9px 18px;
+    font-size:13px;cursor:pointer;background:var(--bg-light);transition:all .18s ease;
+  }
+  .option-chip.selected{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .step-nav{display:flex;justify-content:space-between;margin-top:36px;align-items:center;}
+  .colortype-box{
+    background:var(--cold-accent);padding:22px;margin:20px 0;
+    display:flex;gap:18px;align-items:center;
+  }
+  .colortype-box .swatch{width:44px;height:44px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px #fff inset;}
+  .result-header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:8px;}
+  .budget-toggle{display:flex;background:var(--bg-light);border:1px solid var(--divider);padding:3px;}
+  .budget-toggle button{border:none;background:transparent;padding:8px 16px;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;cursor:pointer;color:var(--text-secondary);}
+  .budget-toggle button.active{background:var(--ink);color:#fff;}
+  .profile-summary{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 30px;}
+  .profile-pill{background:var(--bg-light);border:1px solid var(--divider);color:var(--text-main);font-size:11.5px;font-weight:600;padding:6px 14px;text-transform:uppercase;letter-spacing:.05em;}
+  .reco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:2px;background:var(--divider);}
+  .why-note{
+    background:var(--bg-light);border-left:2px solid var(--gold);
+    padding:10px 12px;font-size:12px;color:var(--text-secondary);margin-top:10px;
+  }
+  .result-actions{display:flex;gap:12px;margin-top:36px;flex-wrap:wrap;}
+  .points-toast{
+    display:flex;align-items:center;gap:10px;background:var(--bg-light);border:1px solid var(--divider);
+    padding:14px 18px;margin-top:26px;font-size:13px;font-weight:600;
+  }
+
+  /* CATALOG */
+  .catalog-layout{display:grid;grid-template-columns:250px 1fr;gap:44px;margin-top:44px;}
+  .filters{background:var(--bg-light);padding:26px 24px;height:fit-content;border:1px solid var(--divider);}
+  .filter-group{margin-bottom:26px;}
+  .filter-group:last-child{margin-bottom:0;}
+  .filter-group h4{font-size:11px;text-transform:uppercase;letter-spacing:.14em;font-family:'Inter',sans-serif;font-weight:700;margin-bottom:14px;color:var(--ink);}
+  .filter-opts{display:flex;flex-direction:column;gap:9px;}
+  .filter-opts.scroll{max-height:220px;overflow-y:auto;padding-right:4px;}
+  .filter-opts label{display:flex;align-items:center;gap:9px;font-size:13px;cursor:pointer;color:var(--text-secondary);}
+  .filter-opts input{accent-color:var(--ink);}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px;background:var(--divider);}
+  .product-card{
+    background:#fff;overflow:hidden;
+    cursor:pointer;transition:box-shadow .25s ease;
+    display:flex;flex-direction:column;
+  }
+  .product-card:hover{box-shadow:0 18px 34px rgba(20,18,16,0.12);position:relative;z-index:1;}
+  .product-img{
+    aspect-ratio:1/1;background:linear-gradient(150deg,var(--accent-1),var(--bg-light));
+    position:relative;display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;color:var(--text-main);font-size:15px;overflow:hidden;
+  }
+  .badge{
+    position:absolute;top:10px;left:10px;font-size:10px;font-weight:700;
+    padding:5px 10px;text-transform:uppercase;letter-spacing:.08em;
+  }
+  .badge.lux{background:var(--ink);color:#fff;}
+  .badge.value{background:var(--gold);color:#fff;}
+  .badge.editor{background:#fff;color:var(--ink);border:1px solid var(--ink);}
+  .product-info{padding:18px;flex:1;display:flex;flex-direction:column;gap:6px;}
+  .product-info .brand{font-size:10.5px;color:var(--text-secondary);text-transform:uppercase;letter-spacing:.1em;font-weight:600;}
+  .product-info .name{font-weight:500;font-size:15.5px;font-family:'Cormorant Garamond',serif;}
+  .product-info .price{margin-top:auto;font-weight:700;color:var(--ink);font-size:13.5px;letter-spacing:.02em;}
+  .no-results{grid-column:1/-1;text-align:center;padding:60px 0;color:var(--text-secondary);background:#fff;}
+  @media (max-width:800px){.catalog-layout{grid-template-columns:1fr;}}
+
+  /* SOCIAL PROOF */
+  .social-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:44px;background:var(--divider);}
+  .social-card{background:var(--ink);position:relative;aspect-ratio:4/5;overflow:hidden;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;}
+  .social-thumb{position:absolute;inset:0;}
+  .social-card:nth-child(1) .social-thumb{background:linear-gradient(150deg,#D9C2A6,#8C7357 70%);}
+  .social-card:nth-child(2) .social-thumb{background:linear-gradient(150deg,#D9E1E3,#7C8E93 70%);}
+  .social-card:nth-child(3) .social-thumb{background:linear-gradient(150deg,#E8C9C0,#A8734F 70%);}
+  .social-card:nth-child(4) .social-thumb{background:linear-gradient(150deg,#C9A98C,#3B2F2A 70%);}
+  .social-card:nth-child(5) .social-thumb{background:linear-gradient(150deg,#EDE3D4,#8C7C6E 70%);}
+  .social-card:nth-child(6) .social-thumb{background:linear-gradient(150deg,#D9C2A6,#3B2F2A 70%);}
+  .social-card:nth-child(7) .social-thumb{background:linear-gradient(150deg,#D9E1E3,#A8734F 70%);}
+  .social-card:nth-child(8) .social-thumb{background:linear-gradient(150deg,#E8C9C0,#7C8E93 70%);}
+  .social-overlay{position:relative;z-index:1;padding:16px;background:linear-gradient(to top, rgba(0,0,0,0.75), transparent 70%);}
+  .social-handle{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;}
+  .social-caption{font-size:11.5px;color:#E4DED4;margin-top:5px;line-height:1.4;}
+  .social-platform{position:absolute;top:12px;right:12px;font-size:18px;z-index:1;}
+  .social-play{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,0.9);
+    display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink);z-index:1;
+  }
+  .social-note{font-size:12px;color:var(--text-secondary);margin-top:18px;}
+  @media (max-width:900px){.social-grid{grid-template-columns:repeat(2,1fr);}}
+
+  /* MODAL */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(20,18,16,0.6);
+    display:none;align-items:center;justify-content:center;z-index:200;padding:20px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:#fff;max-width:760px;width:100%;
+    max-height:88vh;overflow-y:auto;padding:40px;position:relative;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3);
+  }
+  .modal-close{position:absolute;top:20px;right:22px;background:none;border:none;font-size:22px;cursor:pointer;color:var(--text-secondary);}
+  .modal-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:34px;}
+  .modal-grid .product-img{aspect-ratio:1/1;}
+  .inci{font-size:12.5px;color:var(--text-secondary);background:var(--bg-light);padding:14px;line-height:1.7;margin-top:10px;}
+  @media (max-width:640px){.modal-grid{grid-template-columns:1fr;}}
+
+  /* LOYALTY */
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:44px;background:var(--divider);}
+  .tier-card{
+    background:#fff;padding:34px 28px;
+    border-top:3px solid var(--accent-1);
+  }
+  .tier-card.glow{border-top-color:var(--accent-2);}
+  .tier-card.radiance{border-top-color:var(--ink);}
+  .tier-card h3{font-size:24px;margin-bottom:6px;text-transform:uppercase;letter-spacing:.06em;}
+  .tier-card ul{padding-left:18px;margin:16px 0 0;font-size:13px;color:var(--text-secondary);}
+  .tier-card li{margin-bottom:8px;}
+  .loyalty-progress{margin-top:56px;background:#fff;border:1px solid var(--divider);padding:30px;}
+  .loyalty-bar-track{height:6px;background:var(--divider);margin:16px 0;overflow:hidden;}
+  .loyalty-bar-fill{height:100%;width:62%;background:var(--gold);}
+  @media (max-width:800px){.tiers{grid-template-columns:1fr;}}
+
+  /* BLOG */
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:44px;background:var(--divider);}
+  .blog-card{background:#fff;overflow:hidden;}
+  .blog-img{aspect-ratio:16/10;background:linear-gradient(140deg,var(--cold-accent),var(--accent-1));}
+  .blog-body{padding:24px;}
+  .blog-body .tag{font-size:10.5px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.1em;}
+  .blog-body h3{font-size:19px;margin:10px 0;line-height:1.3;}
+  .blog-body p{font-size:13px;color:var(--text-secondary);}
+  @media (max-width:900px){.blog-grid{grid-template-columns:1fr;}}
+
+  /* FOOTER */
+  footer{background:var(--ink);color:var(--bg-light);padding:70px 0 30px;}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;}
+  footer h4{font-family:'Inter',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);margin-bottom:18px;}
+  footer .logo{color:var(--bg-light);}
+  footer p, footer a{color:#B7ACA1;font-size:13.5px;}
+  footer ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;}
+  footer a:hover{color:#fff;}
+  .footer-bottom{
+    border-top:1px solid rgba(255,255,255,0.12);margin-top:48px;padding-top:24px;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px;color:#8A8177;
+  }
+  @media (max-width:800px){.footer-grid{grid-template-columns:1fr 1fr;}}
+
+  .fade-in{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .fade-in.visible{opacity:1;transform:translateY(0);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav">
+    <a href="#top" class="logo">Tona</a>
+    <nav class="nav-links">
+      <a href="#catalog" data-i18n="nav_catalog">Каталог</a>
+      <a href="#match" data-i18n="nav_match">AI-подбор</a>
+      <a href="#social" data-i18n="nav_social">Соцсети</a>
+      <a href="#loyalty" data-i18n="nav_loyalty">Лояльность</a>
+      <a href="#blog" data-i18n="nav_blog">Журнал</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-switch">
+        <button id="lang-ru" class="active" onclick="setLang('ru')">RU</button>
+        <button id="lang-en" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="cart-btn" title="Cart" onclick="alert(t('cart_alert'))">🛍 <span class="cart-count" id="cart-count">0</span></button>
+      <button class="burger" onclick="document.querySelector('.nav-links').classList.toggle('mobile-open')">☰</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div>
+        <span class="eyebrow" data-i18n="hero_eyebrow">Beauty‑tech подбор нового поколения</span>
+        <h1 data-i18n="hero_title">Косметика,<br>подобранная для вашей кожи</h1>
+        <p class="lead" data-i18n="hero_lead">Tona анализирует фото вашего лица, дополняет квизом и цветотипом — и собирает персональную подборку из брендов любого сегмента: от аптечных до люксовых.</p>
+        <div class="hero-cta">
+          <button class="btn" onclick="scrollToMatch()" data-i18n="hero_cta_primary">Пройти AI-подбор</button>
+          <a href="#catalog" class="btn ghost" data-i18n="hero_cta_secondary">Смотреть каталог</a>
+        </div>
+        <div class="hero-stats">
+          <div><b>1200+</b><span data-i18n="stat_products">товаров, 40+ брендов</span></div>
+          <div><b>92%</b><span data-i18n="stat_match">точность подбора по отзывам</span></div>
+          <div><b>RU / EN</b><span data-i18n="stat_lang">полная локализация</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <span class="tag" data-i18n="hero_tag">✨ Ваш цветотип: Осень тёплая</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI MATCH TOOL -->
+  <section id="match" class="section-alt">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="match_eyebrow">Инструмент подбора</span>
+      <h2 data-i18n="match_title">AI Skin &amp; Color Match</h2>
+      <p class="lead" data-i18n="match_lead" style="margin-top:12px;">Загрузите фото или пройдите квиз вручную — за пару минут получите персональную подборку с объяснением каждого выбора.</p>
+
+      <div class="match-shell">
+        <div class="step-indicator" id="step-indicator" data-i18n="step_1_of_4">Шаг 1 из 4</div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+
+        <!-- STEP 1: PHOTO -->
+        <div class="quiz-step active" data-step="1">
+          <h3 data-i18n="step1_title" style="font-size:24px;margin-bottom:18px;">Загрузите фото лица</h3>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('photo-input').click()">
+            <div id="upload-placeholder">
+              <div style="font-size:34px;">📷</div>
+              <p style="margin:10px 0 0;font-weight:600;" data-i18n="upload_cta">Нажмите, чтобы загрузить фото</p>
+              <p class="upload-hint" data-i18n="upload_hint">Хорошее естественное освещение, лицо без макияжа, смотрите прямо в камеру</p>
+            </div>
+            <img id="upload-preview" style="display:none;">
+          </div>
+          <input type="file" id="photo-input" accept="image/*" style="display:none;" onchange="handlePhoto(event)">
+          <div class="step-nav">
+            <button class="btn ghost small" onclick="skipPhoto()" data-i18n="btn_skip_quiz">Пропустить — пройти квиз вручную</button>
+            <button class="btn" id="btn-analyze" onclick="analyzePhoto()" disabled data-i18n="btn_analyze">Анализировать фото</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: AI RESULT CONFIRM -->
+        <div class="quiz-step" data-step="2">
+          <h3 data-i18n="step2_title" style="font-size:24px;margin-bottom:18px;">Результат AI-анализа</h3>
+          <div class="quiz-question">
+            <p class="q" data-i18n="ai_skin_type_q">Тип кожи</p>
+            <div class="option-grid" data-group="skinType">
+              <div class="option-chip" data-i18n="opt_dry">Сухая</div>
+              <div class="option-chip selected" data-i18n="opt_combo">Комбинированная</div>
+              <div class="option-chip" data-i18n="opt_oily">Жирная</div>
+              <div class="option-chip" data-i18n="opt_normal">Нормальная</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <p class="q" data-i18n="ai_features_q">Особенности состояния</p>
+            <div class="option-grid" data-group="features">
+              <div class="option-chip selected" data-i18n="opt_dullness">Тусклость</div>
+              <div class="option-chip selected" data-i18n="opt_pigmentation">Пигментация</div>
+              <div class="option-chip" data-i18n="opt_acne">Акне</div>
+              <div class="option-chip" data-i18n="opt_redness">Покраснения</div>
+              <div class="option-chip" data-i18n="opt_wrinkles">Морщины</div>
+              <div class="option-chip" data-i18n="opt_pores">Поры</div>
+            </div>
+          </div>
+          <div class="colortype-box">
+            <div class="swatch" style="background:#C9A98C;"></div>
+            <div>
+              <b data-i18n="colortype_label">Цветотип: Осень тёплая</b>
+              <p style="margin:4px 0 0;font-size:13px;color:var(--text-secondary);" data-i18n="colortype_desc">Тёплый подтон кожи, каштановые волосы, карие глаза</p>
+            </div>
+          </div>
+          <p class="upload-hint" data-i18n="confirm_hint">Скорректируйте результат при необходимости — он повлияет на подборку.</p>
+          <div class="step-nav">
+            <button class="btn ghost small" onclick="prevStep()" data-i18n="btn_back">Назад</button>
+            <button class="btn" onclick="nextStep()" data-i18n="btn_confirm">Подтвердить и продолжить</button>
+          </div>
+        </div>
+
+        <!-- STEP 3: QUIZ -->
+        <div class="quiz-step" data-step="3">
+          <h3 data-i18n="step3_title" style="font-size:24px;margin-bottom:18px;">Уточняющий квиз</h3>
+          <div class="quiz-question">
+            <p class="q" data-i18n="quiz_feel_q">Как ощущается кожа в течение дня?</p>
+            <div class="option-grid" data-group="feel">
+              <div class="option-chip" data-i18n="opt_tight">Стянутость к вечеру</div>
+              <div class="option-chip selected" data-i18n="opt_shine">Жирный блеск в Т-зоне</div>
+              <div class="option-chip" data-i18n="opt_comfortable">Комфортно весь день</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <p class="q" data-i18n="quiz_sun_q">Реакция на солнце</p>
+            <div class="option-grid" data-group="sun">
+              <div class="option-chip" data-i18n="opt_burns">Обгорает быстро</div>
+              <div class="option-chip selected" data-i18n="opt_tans">Загорает без ожогов</div>
+              <div class="option-chip" data-i18n="opt_neutral">Почти не реагирует</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <p class="q" data-i18n="quiz_priority_q">Что важнее сейчас?</p>
+            <div class="option-grid" data-group="priority">
+              <div class="option-chip selected" data-i18n="opt_care">Уход</div>
+              <div class="option-chip" data-i18n="opt_makeup">Декоративная косметика</div>
+              <div class="option-chip selected" data-i18n="opt_both">И то, и другое</div>
+            </div>
+          </div>
+          <div class="quiz-question">
+            <p class="q" data-i18n="quiz_budget_q">Комфортный бюджет на средство</p>
+            <div class="option-grid" data-group="budget">
+              <div class="option-chip" data-i18n="opt_budget_low">До 3 000 ₸</div>
+              <div class="option-chip selected" data-i18n="opt_budget_mid">3 000–10 000 ₸</div>
+              <div class="option-chip" data-i18n="opt_budget_high">10 000 ₸ и выше</div>
+            </div>
+          </div>
+          <div class="step-nav">
+            <button class="btn ghost small" onclick="prevStep()" data-i18n="btn_back">Назад</button>
+            <button class="btn" onclick="showResults()" data-i18n="btn_get_result">Получить подборку</button>
+          </div>
+        </div>
+
+        <!-- STEP 4: RESULTS -->
+        <div class="quiz-step" data-step="4">
+          <div class="result-header">
+            <div>
+              <h3 style="font-size:24px;" data-i18n="step4_title">Ваша персональная подборка</h3>
+              <div class="profile-summary">
+                <span class="profile-pill" data-i18n="profile_combo">Комбинированная кожа</span>
+                <span class="profile-pill" data-i18n="profile_dull">Тусклость, пигментация</span>
+                <span class="profile-pill" data-i18n="profile_autumn">Осень тёплая</span>
+              </div>
+            </div>
+            <div class="budget-toggle">
+              <button class="active" onclick="setBudgetTier('affordable', event)" data-i18n="toggle_affordable">Более бюджетно</button>
+              <button onclick="setBudgetTier('premium', event)" data-i18n="toggle_premium">Более премиально</button>
+            </div>
+          </div>
+          <div class="reco-grid" id="reco-grid"></div>
+          <div class="points-toast">
+            🌿 <span data-i18n="points_earned">Вы получили 50 баллов лояльности за прохождение подбора</span>
+          </div>
+          <div class="result-actions">
+            <button class="btn" onclick="addAllToCart()" data-i18n="btn_add_all">Добавить всю подборку в корзину</button>
+            <button class="btn ghost" onclick="alert(t('email_sent'))" data-i18n="btn_email">Получить на email</button>
+            <button class="btn ghost" onclick="alert(t('link_copied'))" data-i18n="btn_share">Поделиться ссылкой</button>
+            <button class="btn ghost" onclick="restartQuiz()" data-i18n="btn_restart">Пройти заново</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOCIAL PROOF -->
+  <section id="social" class="section-alt">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="social_eyebrow">Tona в соцсетях</span>
+      <h2 data-i18n="social_title">Блогеры о наших продуктах</h2>
+      <p class="lead" data-i18n="social_lead" style="margin-top:12px;">Реальные впечатления бьюти-блогеров в Instagram и TikTok — от разбора состава до макияжа на камеру.</p>
+
+      <div class="social-grid">
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">📷</span>
+          <div class="social-overlay"><div class="social-handle">@glow.with.aiya</div><div class="social-caption" data-i18n="social1">Разбор Rejuran Healer в вечерней рутине</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">▶</span><span class="social-play">▶</span>
+          <div class="social-overlay"><div class="social-handle">@mira.beauty.kz</div><div class="social-caption" data-i18n="social2">Макияж с Charlotte Tilbury Airbrush Flawless</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">📷</span>
+          <div class="social-overlay"><div class="social-handle">@skincare.nur</div><div class="social-caption" data-i18n="social3">Утренний уход: Allies of Skin + Sulwhasoo</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">▶</span><span class="social-play">▶</span>
+          <div class="social-overlay"><div class="social-handle">@dana.tries.it</div><div class="social-caption" data-i18n="social4">Тест хайлайтера Hourglass Ambient Lighting</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">📷</span>
+          <div class="social-overlay"><div class="social-handle">@holifrog.fan</div><div class="social-caption" data-i18n="social5">Первое впечатление от Holifrog Acid Angel</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">▶</span><span class="social-play">▶</span>
+          <div class="social-overlay"><div class="social-handle">@mario.makeup.fan</div><div class="social-caption" data-i18n="social6">Скульптурирование с Makeup by Mario Soft Sculpt</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">📷</span>
+          <div class="social-overlay"><div class="social-handle">@instytutum.diary</div><div class="social-caption" data-i18n="social7">Месяц с кремом Instytutum Cellular Nutrition</div></div></div>
+        <div class="social-card"><div class="social-thumb"></div><span class="social-platform">▶</span><span class="social-play">▶</span>
+          <div class="social-overlay"><div class="social-handle">@patmcgrath.lover</div><div class="social-caption" data-i18n="social8">Смоки-айс с палеткой Pat McGrath Mothership</div></div></div>
+      </div>
+      <p class="social-note" data-i18n="social_note">* Иллюстративные публикации для демонстрации формата — реальные интеграции с блогерами будут подключены отдельно.</p>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="catalog">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="catalog_eyebrow">Каталог</span>
+      <h2 data-i18n="catalog_title">Все бренды, все сегменты — в одном месте</h2>
+      <p class="lead" data-i18n="catalog_lead" style="margin-top:12px;">От аптечной косметики до нишевого люкса. Фильтруйте по типу кожи, цветотипу и бюджету.</p>
+
+      <div class="catalog-layout">
+        <aside class="filters">
+          <div class="filter-group">
+            <h4 data-i18n="f_segment">Ценовой сегмент</h4>
+            <div class="filter-opts" id="filter-segment"></div>
+          </div>
+          <div class="filter-group">
+            <h4 data-i18n="f_category">Категория</h4>
+            <div class="filter-opts" id="filter-category"></div>
+          </div>
+          <div class="filter-group">
+            <h4 data-i18n="f_skintype">Тип кожи</h4>
+            <div class="filter-opts" id="filter-skintype"></div>
+          </div>
+          <div class="filter-group">
+            <h4 data-i18n="f_colortype">Цветотип</h4>
+            <div class="filter-opts" id="filter-colortype"></div>
+          </div>
+          <div class="filter-group">
+            <h4 data-i18n="f_brand">Бренд</h4>
+            <div class="filter-opts scroll" id="filter-brand"></div>
+          </div>
+        </aside>
+        <div>
+          <div class="product-grid" id="product-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOYALTY -->
+  <section id="loyalty" class="section-alt">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="loyalty_eyebrow">Программа лояльности</span>
+      <h2 data-i18n="loyalty_title">Баллы за покупки, подбор и отзывы</h2>
+      <p class="lead" data-i18n="loyalty_lead" style="margin-top:12px;">Каждое действие приближает вас к новому уровню привилегий.</p>
+
+      <div class="tiers">
+        <div class="tier-card basic">
+          <h3 data-i18n="tier_basic">Basic</h3>
+          <p class="lead" style="font-size:13.5px;" data-i18n="tier_basic_desc">Старт программы — доступен всем с первой покупки</p>
+          <ul>
+            <li data-i18n="tier_basic_1">1 балл за каждые 500 ₸ покупки</li>
+            <li data-i18n="tier_basic_2">50 баллов за прохождение AI-подбора</li>
+            <li data-i18n="tier_basic_3">Баллы за отзывы на товары</li>
+          </ul>
+        </div>
+        <div class="tier-card glow">
+          <h3 data-i18n="tier_glow">Glow</h3>
+          <p class="lead" style="font-size:13.5px;" data-i18n="tier_glow_desc">От 15 000 ₸ покупок за год</p>
+          <ul>
+            <li data-i18n="tier_glow_1">Повышенный кэшбэк баллами</li>
+            <li data-i18n="tier_glow_2">Раннее оповещение о новинках брендов</li>
+            <li data-i18n="tier_glow_3">Подарок в день рождения</li>
+          </ul>
+        </div>
+        <div class="tier-card radiance">
+          <h3 data-i18n="tier_radiance">Radiance</h3>
+          <p class="lead" style="font-size:13.5px;" data-i18n="tier_radiance_desc">От 50 000 ₸ покупок за год</p>
+          <ul>
+            <li data-i18n="tier_radiance_1">Максимальный кэшбэк баллами</li>
+            <li data-i18n="tier_radiance_2">Персональный повторный AI-подбор бесплатно</li>
+            <li data-i18n="tier_radiance_3">Приоритетная доставка</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="loyalty-progress">
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;">
+          <span data-i18n="progress_current">Glow · 6 200 / 10 000 баллов</span>
+          <span data-i18n="progress_next">До уровня Radiance</span>
+        </div>
+        <div class="loyalty-bar-track"><div class="loyalty-bar-fill"></div></div>
+        <p style="font-size:13px;color:var(--text-secondary);margin:0;" data-i18n="progress_hint">Баллами можно оплатить до 30% стоимости заказа при оформлении.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOG -->
+  <section id="blog">
+    <div class="wrap">
+      <span class="eyebrow" data-i18n="blog_eyebrow">Журнал</span>
+      <h2 data-i18n="blog_title">Гид по уходу и составам</h2>
+      <div class="blog-grid">
+        <a class="blog-card" href="#">
+          <div class="blog-img"></div>
+          <div class="blog-body">
+            <span class="tag" data-i18n="blog1_tag">Цветотипы</span>
+            <h3 data-i18n="blog1_title">Как определить свой цветотип без стилиста</h3>
+            <p data-i18n="blog1_desc">Разбираем подтон кожи, венозный тест и подбор оттенков декоративной косметики.</p>
+          </div>
+        </a>
+        <a class="blog-card" href="#">
+          <div class="blog-img"></div>
+          <div class="blog-body">
+            <span class="tag" data-i18n="blog2_tag">Состав</span>
+            <h3 data-i18n="blog2_title">INCI: что означают первые пять ингредиентов</h3>
+            <p data-i18n="blog2_desc">Учимся читать состав и понимать, за что вы платите в люксе и масс-маркете.</p>
+          </div>
+        </a>
+        <a class="blog-card" href="#">
+          <div class="blog-img"></div>
+          <div class="blog-body">
+            <span class="tag" data-i18n="blog3_tag">Уход</span>
+            <h3 data-i18n="blog3_title">Комбинированная кожа: минимальный, но рабочий уход</h3>
+            <p data-i18n="blog3_desc">Три шага утром и вечером, которые решают тусклость и жирный блеск в Т-зоне.</p>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div>
+      <div class="logo">Tona</div>
+      <p style="margin-top:14px;max-width:280px;" data-i18n="footer_about">Мультибрендовый магазин косметики с персональным AI-подбором средств по фото, квизу и цветотипу.</p>
+    </div>
+    <div>
+      <h4 data-i18n="footer_shop">Магазин</h4>
+      <ul>
+        <li><a href="#catalog" data-i18n="nav_catalog">Каталог</a></li>
+        <li><a href="#match" data-i18n="nav_match">AI-подбор</a></li>
+        <li><a href="#loyalty" data-i18n="nav_loyalty">Лояльность</a></li>
+        <li><a href="#blog" data-i18n="nav_blog">Журнал</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footer_delivery">Доставка и оплата</h4>
+      <ul>
+        <li data-i18n="footer_d1">Курьер и самовывоз</li>
+        <li data-i18n="footer_d2">Транспортная компания / почта</li>
+        <li data-i18n="footer_d3">Оплата картой онлайн или при получении</li>
+        <li data-i18n="footer_d4">Возврат и обмен</li>
+      </ul>
+    </div>
+    <div>
+      <h4 data-i18n="footer_contact">Контакты</h4>
+      <ul>
+        <li>hello@tona.beauty</li>
+        <li data-i18n="footer_hours">Пн–Вс, 9:00–21:00</li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© 2026 Tona. <span data-i18n="footer_rights">Все права защищены.</span></span>
+    <span data-i18n="footer_draft">PRD v1.0 · Draft</span>
+  </div>
+</footer>
+
+<!-- PRODUCT MODAL -->
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-grid" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- I18N ---------------- */
+const dict = {
+  ru: {
+    nav_catalog:"Каталог", nav_match:"AI-подбор", nav_social:"Соцсети", nav_loyalty:"Лояльность", nav_blog:"Журнал",
+    social_eyebrow:"Tona в соцсетях", social_title:"Блогеры о наших продуктах",
+    social_lead:"Реальные впечатления бьюти-блогеров в Instagram и TikTok — от разбора состава до макияжа на камеру.",
+    social1:"Разбор Rejuran Healer в вечерней рутине", social2:"Макияж с Charlotte Tilbury Airbrush Flawless",
+    social3:"Утренний уход: Allies of Skin + Sulwhasoo", social4:"Тест хайлайтера Hourglass Ambient Lighting",
+    social5:"Первое впечатление от Holifrog Acid Angel", social6:"Скульптурирование с Makeup by Mario Soft Sculpt",
+    social7:"Месяц с кремом Instytutum Cellular Nutrition", social8:"Смоки-айс с палеткой Pat McGrath Mothership",
+    social_note:"* Иллюстративные публикации для демонстрации формата — реальные интеграции с блогерами будут подключены отдельно.",
+    f_brand:"Бренд",
+    cart_alert:"Корзина пуста. Добавьте товары из каталога или AI-подборки.",
+    hero_eyebrow:"Beauty‑tech подбор нового поколения",
+    hero_title:"Косметика,<br>подобранная для вашей кожи",
+    hero_lead:"Tona анализирует фото вашего лица, дополняет квизом и цветотипом — и собирает персональную подборку из брендов любого сегмента: от аптечных до люксовых.",
+    hero_cta_primary:"Пройти AI-подбор", hero_cta_secondary:"Смотреть каталог",
+    stat_products:"товаров, 40+ брендов", stat_match:"точность подбора по отзывам", stat_lang:"полная локализация",
+    hero_tag:"✨ Ваш цветотип: Осень тёплая",
+    match_eyebrow:"Инструмент подбора", match_title:"AI Skin &amp; Color Match",
+    match_lead:"Загрузите фото или пройдите квиз вручную — за пару минут получите персональную подборку с объяснением каждого выбора.",
+    step_1_of_4:"Шаг 1 из 4", step1_title:"Загрузите фото лица",
+    upload_cta:"Нажмите, чтобы загрузить фото", upload_hint:"Хорошее естественное освещение, лицо без макияжа, смотрите прямо в камеру",
+    btn_skip_quiz:"Пропустить — пройти квиз вручную", btn_analyze:"Анализировать фото",
+    step2_title:"Результат AI-анализа", ai_skin_type_q:"Тип кожи",
+    opt_dry:"Сухая", opt_combo:"Комбинированная", opt_oily:"Жирная", opt_normal:"Нормальная",
+    ai_features_q:"Особенности состояния", opt_dullness:"Тусклость", opt_pigmentation:"Пигментация",
+    opt_acne:"Акне", opt_redness:"Покраснения", opt_wrinkles:"Морщины", opt_pores:"Поры",
+    colortype_label:"Цветотип: Осень тёплая", colortype_desc:"Тёплый подтон кожи, каштановые волосы, карие глаза",
+    confirm_hint:"Скорректируйте результат при необходимости — он повлияет на подборку.",
+    btn_back:"Назад", btn_confirm:"Подтвердить и продолжить",
+    step3_title:"Уточняющий квиз", quiz_feel_q:"Как ощущается кожа в течение дня?",
+    opt_tight:"Стянутость к вечеру", opt_shine:"Жирный блеск в Т-зоне", opt_comfortable:"Комфортно весь день",
+    quiz_sun_q:"Реакция на солнце", opt_burns:"Обгорает быстро", opt_tans:"Загорает без ожогов", opt_neutral:"Почти не реагирует",
+    quiz_priority_q:"Что важнее сейчас?", opt_care:"Уход", opt_makeup:"Декоративная косметика", opt_both:"И то, и другое",
+    quiz_budget_q:"Комфортный бюджет на средство", opt_budget_low:"До 3 000 ₸", opt_budget_mid:"3 000–10 000 ₸", opt_budget_high:"10 000 ₸ и выше",
+    btn_get_result:"Получить подборку",
+    step4_title:"Ваша персональная подборка",
+    profile_combo:"Комбинированная кожа", profile_dull:"Тусклость, пигментация", profile_autumn:"Осень тёплая",
+    toggle_affordable:"Более бюджетно", toggle_premium:"Более премиально",
+    points_earned:"Вы получили 50 баллов лояльности за прохождение подбора",
+    btn_add_all:"Добавить всю подборку в корзину", btn_email:"Получить на email", btn_share:"Поделиться ссылкой", btn_restart:"Пройти заново",
+    email_sent:"Подборка отправлена на ваш email.", link_copied:"Ссылка на подборку скопирована.",
+    catalog_eyebrow:"Каталог", catalog_title:"Все бренды, все сегменты — в одном месте",
+    catalog_lead:"От аптечной косметики до нишевого люкса. Фильтруйте по типу кожи, цветотипу и бюджету.",
+    f_segment:"Ценовой сегмент", f_category:"Категория", f_skintype:"Тип кожи", f_colortype:"Цветотип",
+    seg_lux:"Люкс", seg_value:"Выгодно", seg_editor:"Выбор редакции",
+    cat_care:"Уход", cat_makeup:"Декоративная", cat_hair:"Волосы",
+    skin_dry:"Сухая", skin_combo:"Комбинированная", skin_oily:"Жирная", skin_normal:"Нормальная",
+    ct_autumn:"Осень тёплая", ct_winter:"Зима холодная", ct_spring:"Весна светлая", ct_summer:"Лето мягкое",
+    no_results:"Товары не найдены. Попробуйте изменить фильтры.",
+    why_prefix:"Почему подходит: ",
+    add_to_cart:"В корзину",
+    modal_volume:"Объём", modal_purpose:"Назначение", modal_inci:"Состав (INCI)", modal_similar:"Похожие товары",
+    loyalty_eyebrow:"Программа лояльности", loyalty_title:"Баллы за покупки, подбор и отзывы",
+    loyalty_lead:"Каждое действие приближает вас к новому уровню привилегий.",
+    tier_basic:"Basic", tier_basic_desc:"Старт программы — доступен всем с первой покупки",
+    tier_basic_1:"1 балл за каждые 500 ₸ покупки", tier_basic_2:"50 баллов за прохождение AI-подбора", tier_basic_3:"Баллы за отзывы на товары",
+    tier_glow:"Glow", tier_glow_desc:"От 15 000 ₸ покупок за год",
+    tier_glow_1:"Повышенный кэшбэк баллами", tier_glow_2:"Раннее оповещение о новинках брендов", tier_glow_3:"Подарок в день рождения",
+    tier_radiance:"Radiance", tier_radiance_desc:"От 50 000 ₸ покупок за год",
+    tier_radiance_1:"Максимальный кэшбэк баллами", tier_radiance_2:"Персональный повторный AI-подбор бесплатно", tier_radiance_3:"Приоритетная доставка",
+    progress_current:"Glow · 6 200 / 10 000 баллов", progress_next:"До уровня Radiance",
+    progress_hint:"Баллами можно оплатить до 30% стоимости заказа при оформлении.",
+    blog_eyebrow:"Журнал", blog_title:"Гид по уходу и составам",
+    blog1_tag:"Цветотипы", blog1_title:"Как определить свой цветотип без стилиста", blog1_desc:"Разбираем подтон кожи, венозный тест и подбор оттенков декоративной косметики.",
+    blog2_tag:"Состав", blog2_title:"INCI: что означают первые пять ингредиентов", blog2_desc:"Учимся читать состав и понимать, за что вы платите в люксе и масс-маркете.",
+    blog3_tag:"Уход", blog3_title:"Комбинированная кожа: минимальный, но рабочий уход", blog3_desc:"Три шага утром и вечером, которые решают тусклость и жирный блеск в Т-зоне.",
+    footer_about:"Мультибрендовый магазин косметики с персональным AI-подбором средств по фото, квизу и цветотипу.",
+    footer_shop:"Магазин", footer_delivery:"Доставка и оплата",
+    footer_d1:"Курьер и самовывоз", footer_d2:"Транспортная компания / почта", footer_d3:"Оплата картой онлайн или при получении", footer_d4:"Возврат и обмен",
+    footer_contact:"Контакты", footer_hours:"Пн–Вс, 9:00–21:00", footer_rights:"Все права защищены.", footer_draft:"PRD v1.0 · Draft",
+    cart_added:"добавлен в корзину", cart_all_added:"Все товары подборки добавлены в корзину"
+  },
+  en: {
+    nav_catalog:"Catalog", nav_match:"AI Match", nav_social:"Social", nav_loyalty:"Loyalty", nav_blog:"Journal",
+    social_eyebrow:"Tona on social", social_title:"Creators on our products",
+    social_lead:"Real beauty creator content on Instagram and TikTok — from ingredient breakdowns to on-camera makeup looks.",
+    social1:"Unboxing Rejuran Healer for the evening routine", social2:"Full face with Charlotte Tilbury Airbrush Flawless",
+    social3:"Morning routine: Allies of Skin + Sulwhasoo", social4:"Testing the Hourglass Ambient Lighting highlighter",
+    social5:"First impressions of Holifrog Acid Angel", social6:"Sculpting with Makeup by Mario Soft Sculpt",
+    social7:"One month with Instytutum Cellular Nutrition cream", social8:"Smoky eye with the Pat McGrath Mothership palette",
+    social_note:"* Illustrative posts to showcase the format — real creator partnerships will be connected separately.",
+    f_brand:"Brand",
+    cart_alert:"Your cart is empty. Add products from the catalog or your AI match.",
+    hero_eyebrow:"Next‑gen beauty‑tech matching",
+    hero_title:"Cosmetics,<br>matched to your skin",
+    hero_lead:"Tona analyzes a photo of your face, adds a quiz and color type — then builds a personal selection from brands of every segment, from drugstore to luxury.",
+    hero_cta_primary:"Take the AI Match", hero_cta_secondary:"Browse catalog",
+    stat_products:"products, 40+ brands", stat_match:"match accuracy per reviews", stat_lang:"full localization",
+    hero_tag:"✨ Your color type: Warm Autumn",
+    match_eyebrow:"Matching tool", match_title:"AI Skin &amp; Color Match",
+    match_lead:"Upload a photo or take the quiz manually — get a personal selection with an explanation for every pick in a couple of minutes.",
+    step_1_of_4:"Step 1 of 4", step1_title:"Upload a photo of your face",
+    upload_cta:"Click to upload a photo", upload_hint:"Good natural light, no makeup, look straight at the camera",
+    btn_skip_quiz:"Skip — take the manual quiz", btn_analyze:"Analyze photo",
+    step2_title:"AI analysis result", ai_skin_type_q:"Skin type",
+    opt_dry:"Dry", opt_combo:"Combination", opt_oily:"Oily", opt_normal:"Normal",
+    ai_features_q:"Condition features", opt_dullness:"Dullness", opt_pigmentation:"Pigmentation",
+    opt_acne:"Acne", opt_redness:"Redness", opt_wrinkles:"Wrinkles", opt_pores:"Pores",
+    colortype_label:"Color type: Warm Autumn", colortype_desc:"Warm skin undertone, chestnut hair, brown eyes",
+    confirm_hint:"Adjust the result if needed — it will affect your selection.",
+    btn_back:"Back", btn_confirm:"Confirm and continue",
+    step3_title:"Follow‑up quiz", quiz_feel_q:"How does your skin feel during the day?",
+    opt_tight:"Tightness by evening", opt_shine:"Oily shine in T‑zone", opt_comfortable:"Comfortable all day",
+    quiz_sun_q:"Reaction to sun", opt_burns:"Burns quickly", opt_tans:"Tans without burning", opt_neutral:"Barely reacts",
+    quiz_priority_q:"What matters most right now?", opt_care:"Skincare", opt_makeup:"Makeup", opt_both:"Both",
+    quiz_budget_q:"Comfortable budget per product", opt_budget_low:"Under $7", opt_budget_mid:"$7–$22", opt_budget_high:"$22 and above",
+    btn_get_result:"Get my selection",
+    step4_title:"Your personal selection",
+    profile_combo:"Combination skin", profile_dull:"Dullness, pigmentation", profile_autumn:"Warm Autumn",
+    toggle_affordable:"More affordable", toggle_premium:"More premium",
+    points_earned:"You earned 50 loyalty points for completing the match",
+    btn_add_all:"Add whole selection to cart", btn_email:"Send to email", btn_share:"Share link", btn_restart:"Retake quiz",
+    email_sent:"Your selection has been sent to your email.", link_copied:"Selection link copied.",
+    catalog_eyebrow:"Catalog", catalog_title:"Every brand, every segment — in one place",
+    catalog_lead:"From drugstore cosmetics to niche luxury. Filter by skin type, color type and budget.",
+    f_segment:"Price segment", f_category:"Category", f_skintype:"Skin type", f_colortype:"Color type",
+    seg_lux:"Luxury", seg_value:"Great value", seg_editor:"Editor's pick",
+    cat_care:"Skincare", cat_makeup:"Makeup", cat_hair:"Hair",
+    skin_dry:"Dry", skin_combo:"Combination", skin_oily:"Oily", skin_normal:"Normal",
+    ct_autumn:"Warm Autumn", ct_winter:"Cool Winter", ct_spring:"Light Spring", ct_summer:"Soft Summer",
+    no_results:"No products found. Try adjusting filters.",
+    why_prefix:"Why it suits you: ",
+    add_to_cart:"Add to cart",
+    modal_volume:"Volume", modal_purpose:"Purpose", modal_inci:"Composition (INCI)", modal_similar:"Similar products",
+    loyalty_eyebrow:"Loyalty program", loyalty_title:"Points for purchases, matches and reviews",
+    loyalty_lead:"Every action brings you closer to a new tier of privileges.",
+    tier_basic:"Basic", tier_basic_desc:"Program start — available to everyone from the first purchase",
+    tier_basic_1:"1 point per every $1 spent", tier_basic_2:"50 points for completing the AI match", tier_basic_3:"Points for product reviews",
+    tier_glow:"Glow", tier_glow_desc:"From $30 spent per year",
+    tier_glow_1:"Increased points cashback", tier_glow_2:"Early access to new brand drops", tier_glow_3:"Birthday gift",
+    tier_radiance:"Radiance", tier_radiance_desc:"From $100 spent per year",
+    tier_radiance_1:"Maximum points cashback", tier_radiance_2:"Free personal re‑match", tier_radiance_3:"Priority delivery",
+    progress_current:"Glow · 6,200 / 10,000 points", progress_next:"Until Radiance tier",
+    progress_hint:"Points can cover up to 30% of order value at checkout.",
+    blog_eyebrow:"Journal", blog_title:"Guide to skincare and ingredients",
+    blog1_tag:"Color types", blog1_title:"How to find your color type without a stylist", blog1_desc:"Skin undertone, the vein test, and matching makeup shades.",
+    blog2_tag:"Ingredients", blog2_title:"INCI: what the first five ingredients mean", blog2_desc:"Learn to read labels and understand what you're paying for in luxury vs mass market.",
+    blog3_tag:"Skincare", blog3_title:"Combination skin: a minimal routine that works", blog3_desc:"Three morning and evening steps that fix dullness and T‑zone shine.",
+    footer_about:"A multi‑brand cosmetics store with personal AI matching by photo, quiz, and color type.",
+    footer_shop:"Shop", footer_delivery:"Delivery & payment",
+    footer_d1:"Courier and pickup", footer_d2:"Shipping carrier / post", footer_d3:"Card payment online or on delivery", footer_d4:"Returns & exchanges",
+    footer_contact:"Contact", footer_hours:"Mon–Sun, 9am–9pm", footer_rights:"All rights reserved.", footer_draft:"PRD v1.0 · Draft",
+    cart_added:"added to cart", cart_all_added:"All items from your selection were added to cart"
+  }
+};
+let currentLang = 'ru';
+function t(key){ return dict[currentLang][key] || key; }
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.getAttribute('data-i18n');
+    if(dict[currentLang][key] !== undefined) el.innerHTML = dict[currentLang][key];
+  });
+  renderProducts();
+  renderFilters();
+  renderRecommendations();
+}
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('lang-ru').classList.toggle('active', lang==='ru');
+  document.getElementById('lang-en').classList.toggle('active', lang==='en');
+  applyI18n();
+}
+
+/* ---------------- PRODUCT DATA ---------------- */
+const products = [
+  {id:1, brand:"La Roche‑Posay", name:{ru:"Успокаивающий крем Toleriane",en:"Toleriane Soothing Cream"}, segment:"value", category:"care", skinType:["dry","normal"], colorType:["autumn","winter"], price:8900, inci:"Aqua, Glycerin, Squalane, Niacinamide, Panthenol, Ceramide NP", volume:"40 ml", why:{ru:"Подходит для сухой кожи, снимает стянутость без отдушек",en:"Great for dry skin, relieves tightness, fragrance‑free"}},
+  {id:2, brand:"The Ordinary", name:{ru:"Ниацинамид 10% + Цинк 1%",en:"Niacinamide 10% + Zinc 1%"}, segment:"value", category:"care", skinType:["oily","combo"], colorType:["summer","spring"], price:3200, inci:"Aqua, Niacinamide, Zinc PCA, Pentylene Glycol", volume:"30 ml", why:{ru:"Уменьшает жирный блеск и поры в Т-зоне",en:"Reduces oily shine and visible pores in T‑zone"}},
+  {id:3, brand:"Dior", name:{ru:"Prestige Крем для лица",en:"Prestige Face Cream"}, segment:"lux", category:"care", skinType:["dry","normal"], colorType:["autumn","winter"], price:64000, inci:"Aqua, Rosa Damascena Flower, Glycerin, Squalane", volume:"50 ml", why:{ru:"Питает и выравнивает тон при пигментации",en:"Nourishes and evens tone for pigmentation"}},
+  {id:4, brand:"Charlotte Tilbury", name:{ru:"Тональный крем Airbrush Flawless",en:"Airbrush Flawless Foundation"}, segment:"editor", category:"makeup", skinType:["combo","normal"], colorType:["autumn"], price:29500, inci:"Aqua, Dimethicone, Titanium Dioxide, Glycerin", volume:"30 ml", why:{ru:"Тёплый подтон идеально сочетается с цветотипом «Осень»",en:"Warm undertone matches the Autumn color type perfectly"}},
+  {id:5, brand:"CeraVe", name:{ru:"Увлажняющий очищающий гель",en:"Hydrating Facial Cleanser"}, segment:"value", category:"care", skinType:["dry","normal","combo"], colorType:["winter","summer"], price:5400, inci:"Aqua, Glycerin, Ceramides, Hyaluronic Acid", volume:"236 ml", why:{ru:"Мягко очищает без нарушения барьера кожи",en:"Cleanses gently without disrupting the skin barrier"}},
+  {id:6, brand:"NARS", name:{ru:"Румяна Orgasm",en:"Orgasm Blush"}, segment:"editor", category:"makeup", skinType:["normal","oily"], colorType:["spring","summer"], price:19800, inci:"Talc, Mica, Zinc Stearate", volume:"4.8 g", why:{ru:"Универсальный тёплый персик подходит светлым цветотипам",en:"Universal warm peach that flatters light color types"}},
+  {id:7, brand:"Kiehl's", name:{ru:"Сыворотка с витамином C",en:"Vitamin C Serum"}, segment:"lux", category:"care", skinType:["combo","normal"], colorType:["autumn","summer"], price:34700, inci:"Aqua, Ascorbic Acid, Ferulic Acid, Vitamin E", volume:"30 ml", why:{ru:"Борется с тусклостью и пигментацией — ваши основные запросы",en:"Targets dullness and pigmentation — your main concerns"}},
+  {id:8, brand:"Bioderma", name:{ru:"Мицеллярная вода Sensibio",en:"Sensibio Micellar Water"}, segment:"value", category:"care", skinType:["dry","normal","oily","combo"], colorType:["autumn","winter","spring","summer"], price:4300, inci:"Aqua, Cucumis Sativus, PEG‑6 Caprylic/Capric Glycerides", volume:"250 ml", why:{ru:"Универсальное средство для ежедневного деликатного очищения",en:"A universal pick for gentle everyday cleansing"}},
+  {id:9, brand:"Chanel", name:{ru:"Помада Rouge Coco",en:"Rouge Coco Lipstick"}, segment:"lux", category:"makeup", skinType:["normal"], colorType:["winter"], price:22600, inci:"Ricinus Communis Seed Oil, Mica, CI 15850", volume:"3.5 g", why:{ru:"Холодный оттенок идеально сочетается с цветотипом «Зима»",en:"Cool shade pairs perfectly with the Winter color type"}},
+  {id:10, brand:"Vichy", name:{ru:"Минеральная маска Mineral 89",en:"Mineral 89 Booster"}, segment:"value", category:"care", skinType:["dry","combo"], colorType:["autumn"], price:9500, inci:"Aqua, Vichy Volcanic Water, Hyaluronic Acid, Glycerin", volume:"50 ml", why:{ru:"Укрепляет барьер кожи и добавляет сияние тусклой коже",en:"Strengthens the skin barrier and adds glow to dull skin"}},
+  {id:11, brand:"Fenty Beauty", name:{ru:"Хайлайтер Trophy Wife",en:"Trophy Wife Highlighter"}, segment:"editor", category:"makeup", skinType:["normal","dry"], colorType:["spring"], price:15200, inci:"Talc, Mica, Dimethicone", volume:"8 g", why:{ru:"Тёплое золото хорошо подходит светлым весенним цветотипам",en:"Warm gold flatters light Spring color types"}},
+  {id:12, brand:"Estée Lauder", name:{ru:"Advanced Night Repair",en:"Advanced Night Repair Serum"}, segment:"lux", category:"care", skinType:["normal","dry","combo"], colorType:["winter","autumn"], price:41500, inci:"Aqua, Bifida Ferment Lysate, Hyaluronic Acid", volume:"30 ml", why:{ru:"Восстанавливает кожу ночью, снижая видимость морщин",en:"Repairs skin overnight, reducing visible wrinkles"}},
+  {id:13, brand:"Allies of Skin", name:{ru:"Peptide Bright Serum",en:"Peptide Bright Serum"}, segment:"lux", category:"care", skinType:["dry","normal","combo"], colorType:["autumn","winter"], price:38500, inci:"Aqua, Niacinamide, Peptides, Tranexamic Acid, Squalane", volume:"50 ml", why:{ru:"Пептиды и ниацинамид борются с тусклостью и пигментацией",en:"Peptides and niacinamide target dullness and pigmentation"}},
+  {id:14, brand:"Holifrog", name:{ru:"Acid Angel Отшелушивающий гель",en:"Acid Angel Exfoliating Cleanser"}, segment:"editor", category:"care", skinType:["oily","combo"], colorType:["summer","spring"], price:21800, inci:"Aqua, Salicylic Acid, Lactic Acid, Aloe Barbadensis", volume:"120 ml", why:{ru:"Кислотное очищение регулирует жирный блеск в Т-зоне",en:"Acid cleansing regulates oily shine in the T‑zone"}},
+  {id:15, brand:"Rejuran", name:{ru:"Healer Ампула с PDRN",en:"Healer PDRN Ampoule"}, segment:"lux", category:"care", skinType:["dry","normal","combo"], colorType:["autumn","winter"], price:27600, inci:"Aqua, Polynucleotides (PDRN), Niacinamide, Panthenol", volume:"35 ml", why:{ru:"PDRN восстанавливает кожу и выравнивает тон при пигментации",en:"PDRN repairs skin and evens tone for pigmentation"}},
+  {id:16, brand:"Instytutum", name:{ru:"Cellular Nutrition Крем",en:"Cellular Nutrition Cream"}, segment:"lux", category:"care", skinType:["dry","normal"], colorType:["autumn"], price:31200, inci:"Aqua, Shea Butter, Ceramides, Peptide Complex", volume:"50 ml", why:{ru:"Питает сухую кожу и укрепляет защитный барьер",en:"Nourishes dry skin and strengthens the skin barrier"}},
+  {id:17, brand:"Augustinus Bader", name:{ru:"The Rich Cream",en:"The Rich Cream"}, segment:"lux", category:"care", skinType:["dry","normal"], colorType:["winter","autumn"], price:52000, inci:"Aqua, TFC8 Complex, Squalane, Vitamin E", volume:"50 ml", why:{ru:"Интенсивное питание для сухой кожи с признаками усталости",en:"Intensive nourishment for dry, tired‑looking skin"}},
+  {id:18, brand:"Sulwhasoo", name:{ru:"First Care Активирующая сыворотка",en:"First Care Activating Serum"}, segment:"lux", category:"care", skinType:["normal","combo"], colorType:["autumn","summer"], price:29900, inci:"Aqua, Camellia Sinensis, Glycerin, Ginseng Root Extract", volume:"90 ml", why:{ru:"Подготавливает кожу и усиливает эффект уходовых средств",en:"Preps skin and boosts the effect of following skincare"}},
+  {id:19, brand:"Drunk Elephant", name:{ru:"Protini Полипептидный крем",en:"Protini Polypeptide Cream"}, segment:"value", category:"care", skinType:["combo","normal"], colorType:["spring","summer"], price:16400, inci:"Aqua, Signal Peptide Complex, Pygmy Waterlily, Niacinamide", volume:"50 ml", why:{ru:"Лёгкая текстура для комбинированной кожи без жирного блеска",en:"Lightweight texture for combination skin without shine"}},
+  {id:20, brand:"Tatcha", name:{ru:"The Dewy Skin Крем",en:"The Dewy Skin Cream"}, segment:"lux", category:"care", skinType:["dry","normal"], colorType:["summer","spring"], price:26800, inci:"Aqua, Squalane, Hyaluronic Acid, Japanese Purple Rice", volume:"50 ml", why:{ru:"Придаёт сияние тусклой сухой коже",en:"Adds glow to dull, dry‑leaning skin"}},
+  {id:21, brand:"Hourglass", name:{ru:"Vanish Аэрографический тональный крем",en:"Vanish Airbrush Foundation"}, segment:"lux", category:"makeup", skinType:["normal","combo"], colorType:["winter","summer"], price:33500, inci:"Aqua, Dimethicone, Titanium Dioxide, Silica", volume:"25 ml", why:{ru:"Матовый финиш и холодный подтон подходят цветотипу «Зима»",en:"Matte finish with a cool undertone suits the Winter color type"}},
+  {id:22, brand:"Hourglass", name:{ru:"Ambient Lighting Румяна",en:"Ambient Lighting Blush"}, segment:"lux", category:"makeup", skinType:["normal"], colorType:["spring","summer"], price:24700, inci:"Talc, Mica, Dimethicone, Silica", volume:"4.2 g", why:{ru:"Мягкое свечение подходит светлым весенним и летним цветотипам",en:"Soft glow flatters light Spring and Summer color types"}},
+  {id:23, brand:"Makeup By Mario", name:{ru:"Soft Sculpt Бронзер",en:"Soft Sculpt Bronzer"}, segment:"editor", category:"makeup", skinType:["normal","combo"], colorType:["autumn","spring"], price:19200, inci:"Talc, Mica, Dimethicone, Iron Oxides", volume:"9 g", why:{ru:"Тёплый бронзер идеально скульптурирует лицо цветотипа «Осень»",en:"Warm bronzer sculpts beautifully for the Autumn color type"}},
+  {id:24, brand:"Pat McGrath Labs", name:{ru:"Mothership Палетка теней",en:"Mothership Eyeshadow Palette"}, segment:"lux", category:"makeup", skinType:["normal"], colorType:["winter","autumn"], price:42300, inci:"Talc, Mica, Dimethicone, Magnesium Stearate", volume:"9x1.5 g", why:{ru:"Контрастные оттенки подходят насыщенным цветотипам «Зима» и «Осень»",en:"High‑contrast shades suit rich Winter and Autumn color types"}},
+  {id:25, brand:"Rare Beauty", name:{ru:"Soft Pinch Жидкие румяна",en:"Soft Pinch Liquid Blush"}, segment:"value", category:"makeup", skinType:["normal","combo"], colorType:["spring","summer"], price:12900, inci:"Aqua, Glycerin, CI 15850, Dimethicone", volume:"7.5 ml", why:{ru:"Лёгкая текстура и естественный румянец для повседневного макияжа",en:"Lightweight texture for a natural everyday flush"}},
+  {id:26, brand:"Anastasia Beverly Hills", name:{ru:"Brow Definer Карандаш для бровей",en:"Brow Definer Pencil"}, segment:"editor", category:"makeup", skinType:["normal"], colorType:["autumn","winter"], price:11400, inci:"Synthetic Wax, Hydrogenated Polyisobutene, Silica", volume:"0.2 g", why:{ru:"Точная текстура для чёткой формы бровей",en:"Precise texture for a defined brow shape"}}
+];
+
+const allBrands = [...new Set(products.map(p=>p.brand))].sort();
+const filterConfig = {
+  segment: {ids:["lux","value","editor"], labels:{lux:"seg_lux",value:"seg_value",editor:"seg_editor"}},
+  category: {ids:["care","makeup","hair"], labels:{care:"cat_care",makeup:"cat_makeup",hair:"cat_hair"}},
+  skintype: {ids:["dry","combo","oily","normal"], labels:{dry:"skin_dry",combo:"skin_combo",oily:"skin_oily",normal:"skin_normal"}, key:"skinType"},
+  colortype: {ids:["autumn","winter","spring","summer"], labels:{autumn:"ct_autumn",winter:"ct_winter",spring:"ct_spring",summer:"ct_summer"}, key:"colorType"},
+  brand: {ids:allBrands, labels:Object.fromEntries(allBrands.map(b=>[b,null])), plain:true}
+};
+let activeFilters = {segment:new Set(), category:new Set(), skintype:new Set(), colortype:new Set(), brand:new Set()};
+
+function renderFilters(){
+  Object.entries(filterConfig).forEach(([group, cfg])=>{
+    const container = document.getElementById('filter-'+group);
+    container.innerHTML = cfg.ids.map(id=>{
+      const checked = activeFilters[group].has(id) ? 'checked' : '';
+      const label = cfg.plain ? id : t(cfg.labels[id]);
+      return `<label><input type="checkbox" ${checked} onchange="toggleFilter('${group}','${id}')"> ${label}</label>`;
+    }).join('');
+  });
+}
+function toggleFilter(group, id){
+  if(activeFilters[group].has(id)) activeFilters[group].delete(id);
+  else activeFilters[group].add(id);
+  renderProducts();
+}
+function matchesFilters(p){
+  if(activeFilters.segment.size && !activeFilters.segment.has(p.segment)) return false;
+  if(activeFilters.category.size && !activeFilters.category.has(p.category)) return false;
+  if(activeFilters.skintype.size && !p.skinType.some(s=>activeFilters.skintype.has(s))) return false;
+  if(activeFilters.colortype.size && !p.colorType.some(c=>activeFilters.colortype.has(c))) return false;
+  if(activeFilters.brand.size && !activeFilters.brand.has(p.brand)) return false;
+  return true;
+}
+function badgeInfo(segment){
+  if(segment==='lux') return {cls:'lux', key:'seg_lux'};
+  if(segment==='value') return {cls:'value', key:'seg_value'};
+  return {cls:'editor', key:'seg_editor'};
+}
+function formatPrice(v){ return currentLang==='ru' ? (v.toLocaleString('ru-RU')+' ₸') : ('$'+Math.round(v/450)); }
+
+function renderProducts(){
+  const grid = document.getElementById('product-grid');
+  const list = products.filter(matchesFilters);
+  if(!list.length){
+    grid.innerHTML = `<div class="no-results">${t('no_results')}</div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p=>{
+    const b = badgeInfo(p.segment);
+    return `<div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img"><span class="badge ${b.cls}">${t(b.key)}</span>${p.name[currentLang].split(' ')[0]}</div>
+      <div class="product-info">
+        <span class="brand">${p.brand}</span>
+        <span class="name">${p.name[currentLang]}</span>
+        <span class="price">${formatPrice(p.price)}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id){
+  const p = products.find(x=>x.id===id);
+  const b = badgeInfo(p.segment);
+  const similar = products.filter(x=>x.id!==id && x.category===p.category).slice(0,3);
+  document.getElementById('modal-body').innerHTML = `
+    <div class="product-img"><span class="badge ${b.cls}">${t(b.key)}</span>${p.name[currentLang].split(' ')[0]}</div>
+    <div>
+      <span class="brand" style="color:var(--text-secondary);font-size:12px;text-transform:uppercase;">${p.brand}</span>
+      <h3 style="font-size:24px;margin:6px 0 12px;">${p.name[currentLang]}</h3>
+      <p class="price" style="font-size:20px;color:var(--accent-3);font-weight:700;margin-bottom:16px;">${formatPrice(p.price)}</p>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:0;"><b>${t('modal_volume')}:</b> ${p.volume}</p>
+      <p style="font-size:13.5px;color:var(--text-secondary);margin:6px 0 0;"><b>${t('modal_purpose')}:</b> ${p.why[currentLang]}</p>
+      <p style="font-size:13px;font-weight:600;margin:16px 0 0;">${t('modal_inci')}</p>
+      <p class="inci">${p.inci}</p>
+      <button class="btn small" style="margin-top:18px;" onclick="addToCart(${p.id})">${t('add_to_cart')}</button>
+      ${similar.length ? `<p style="font-size:13px;font-weight:600;margin:22px 0 8px;">${t('modal_similar')}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">${similar.map(s=>`<span class="profile-pill" style="cursor:pointer;" onclick="openModal(${s.id})">${s.brand}</span>`).join('')}</div>` : ''}
+    </div>
+  `;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal(){ document.getElementById('modal-overlay').classList.remove('open'); }
+
+let cartCount = 0;
+function addToCart(id){
+  cartCount++;
+  document.getElementById('cart-count').textContent = cartCount;
+  const p = products.find(x=>x.id===id);
+  if(p) alert(p.name[currentLang] + ' ' + t('cart_added'));
+}
+function addAllToCart(){
+  const list = getRecommendations();
+  cartCount += list.length;
+  document.getElementById('cart-count').textContent = cartCount;
+  alert(t('cart_all_added'));
+}
+
+/* ---------------- QUIZ FLOW ---------------- */
+let currentStep = 1;
+const totalSteps = 4;
+document.querySelectorAll('.option-chip').forEach(chip=>{
+  chip.addEventListener('click', ()=> chip.classList.toggle('selected'));
+});
+function updateProgress(){
+  document.getElementById('progress-fill').style.width = (currentStep/totalSteps*100)+'%';
+  document.querySelectorAll('.quiz-step').forEach(s=>{
+    s.classList.toggle('active', Number(s.dataset.step)===currentStep);
+  });
+  const stepKey = currentLang==='ru' ? `Шаг ${currentStep} из ${totalSteps}` : `Step ${currentStep} of ${totalSteps}`;
+  document.getElementById('step-indicator').textContent = stepKey;
+}
+function nextStep(){ if(currentStep<totalSteps){ currentStep++; updateProgress(); } }
+function prevStep(){ if(currentStep>1){ currentStep--; updateProgress(); } }
+function skipPhoto(){ currentStep = 3; updateProgress(); }
+function showResults(){ currentStep = 4; updateProgress(); renderRecommendations(); }
+function restartQuiz(){ currentStep = 1; updateProgress(); }
+function scrollToMatch(){ document.getElementById('match').scrollIntoView({behavior:'smooth'}); }
+
+function handlePhoto(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    document.getElementById('upload-placeholder').style.display = 'none';
+    const img = document.getElementById('upload-preview');
+    img.src = ev.target.result;
+    img.style.display = 'block';
+    document.getElementById('btn-analyze').disabled = false;
+  };
+  reader.readAsDataURL(file);
+}
+function analyzePhoto(){
+  document.getElementById('btn-analyze').disabled = true;
+  document.getElementById('btn-analyze').textContent = currentLang==='ru' ? 'Анализ...' : 'Analyzing...';
+  setTimeout(()=>{ nextStep(); document.getElementById('btn-analyze').textContent = t('btn_analyze'); document.getElementById('btn-analyze').disabled=false; }, 900);
+}
+
+let budgetTier = 'affordable';
+function setBudgetTier(tier, e){
+  budgetTier = tier;
+  document.querySelectorAll('.budget-toggle button').forEach(b=>b.classList.remove('active'));
+  e.target.classList.add('active');
+  renderRecommendations();
+}
+function getRecommendations(){
+  const pool = budgetTier==='affordable'
+    ? products.filter(p=>p.segment==='value' || p.segment==='editor')
+    : products.filter(p=>p.segment==='lux' || p.segment==='editor');
+  return pool.slice(0,6);
+}
+function renderRecommendations(){
+  const grid = document.getElementById('reco-grid');
+  if(!grid) return;
+  const list = getRecommendations();
+  grid.innerHTML = list.map(p=>{
+    const b = badgeInfo(p.segment);
+    return `<div class="product-card" onclick="openModal(${p.id})">
+      <div class="product-img"><span class="badge ${b.cls}">${t(b.key)}</span>${p.name[currentLang].split(' ')[0]}</div>
+      <div class="product-info">
+        <span class="brand">${p.brand}</span>
+        <span class="name">${p.name[currentLang]}</span>
+        <span class="price">${formatPrice(p.price)}</span>
+        <div class="why-note">${t('why_prefix')}${p.why[currentLang]}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- SCROLL FADE-IN ---------------- */
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:0.15});
+document.querySelectorAll('section').forEach(s=>{ s.classList.add('fade-in'); observer.observe(s); });
+
+/* ---------------- INIT ---------------- */
+renderFilters();
+renderProducts();
+renderRecommendations();
+updateProgress();
+</script>
+</body>
+</html>
